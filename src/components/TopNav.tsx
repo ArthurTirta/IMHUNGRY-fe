@@ -1,6 +1,8 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { MapPin, User } from "lucide-react";
+import { MapPin, User, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useState } from "react";
 
 const links = [
   { to: "/chat/seblak", label: "Chat" },
@@ -10,10 +12,31 @@ const links = [
 
 export function TopNav() {
   const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
   return (
     <header className="border-b border-border bg-background/80 backdrop-blur sticky top-0 z-30">
-      <div className="max-w-7xl mx-auto flex items-center justify-between px-6 py-4">
-        <Link to="/" className="text-2xl font-extrabold tracking-tight text-primary">IMHUNGRY</Link>
+      <div className="max-w-7xl mx-auto flex items-center justify-between px-4 md:px-6 py-4 gap-3">
+        <div className="flex items-center gap-2">
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <button aria-label="Open menu" className="md:hidden size-10 grid place-items-center rounded-lg hover:bg-secondary">
+                <Menu className="size-5" />
+              </button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-72">
+              <nav className="flex flex-col gap-2 mt-8">
+                {links.map((l) => (
+                  <Link key={l.to} to={l.to} onClick={() => setOpen(false)} className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-secondary">
+                    {l.label}
+                  </Link>
+                ))}
+                <Link to="/login" onClick={() => setOpen(false)} className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-secondary">Login</Link>
+                <Link to="/register" onClick={() => setOpen(false)} className="px-3 py-2.5 rounded-lg text-sm font-medium bg-primary text-primary-foreground text-center">Sign Up</Link>
+              </nav>
+            </SheetContent>
+          </Sheet>
+          <Link to="/" className="text-xl md:text-2xl font-extrabold tracking-tight text-primary">IMHUNGRY</Link>
+        </div>
         <nav className="hidden md:flex items-center gap-8">
           {links.map((l) => {
             const active = pathname.startsWith(l.to.split("/$")[0]);
@@ -32,7 +55,7 @@ export function TopNav() {
             );
           })}
         </nav>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1 md:gap-3">
           <button className="size-9 grid place-items-center rounded-full text-primary hover:bg-secondary">
             <MapPin className="size-5" />
           </button>
