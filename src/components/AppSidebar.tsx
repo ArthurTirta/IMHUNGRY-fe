@@ -1,6 +1,8 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, MessageSquare, UtensilsCrossed, Star, Settings, HelpCircle, ChefHat } from "lucide-react";
+import { Home, MessageSquare, UtensilsCrossed, Star, Settings, HelpCircle, ChefHat, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useState } from "react";
 
 const nav = [
   { to: "/", label: "Home", icon: Home },
@@ -9,11 +11,11 @@ const nav = [
   { to: "/favorites", label: "Favorites", icon: Star },
 ] as const;
 
-export function AppSidebar() {
+function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
   const { pathname } = useLocation();
   return (
-    <aside className="hidden md:flex w-64 shrink-0 flex-col border-r border-border bg-sidebar px-4 py-6">
-      <Link to="/" className="flex items-center gap-3 px-2 mb-8">
+    <div className="flex flex-col h-full px-4 py-6">
+      <Link to="/" onClick={onNavigate} className="flex items-center gap-3 px-2 mb-8">
         <div className="size-10 rounded-xl bg-gradient-to-br from-primary to-[oklch(0.76_0.18_45)] grid place-items-center shadow-[var(--shadow-glow)]">
           <ChefHat className="size-5 text-primary-foreground" />
         </div>
@@ -29,6 +31,7 @@ export function AppSidebar() {
             <Link
               key={to}
               to={to}
+              onClick={onNavigate}
               className={cn(
                 "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
                 active
@@ -50,7 +53,35 @@ export function AppSidebar() {
           <HelpCircle className="size-4" /> Support
         </button>
       </div>
+    </div>
+  );
+}
+
+export function AppSidebar() {
+  return (
+    <aside className="hidden md:flex w-64 shrink-0 flex-col border-r border-border bg-sidebar">
+      <SidebarBody />
     </aside>
+  );
+}
+
+export function MobileTopBar() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="md:hidden flex items-center justify-between px-4 py-3 border-b border-border bg-background/90 backdrop-blur sticky top-0 z-30">
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger asChild>
+          <button aria-label="Open menu" className="size-10 grid place-items-center rounded-lg hover:bg-secondary">
+            <Menu className="size-5" />
+          </button>
+        </SheetTrigger>
+        <SheetContent side="left" className="p-0 w-72 bg-sidebar">
+          <SidebarBody onNavigate={() => setOpen(false)} />
+        </SheetContent>
+      </Sheet>
+      <Link to="/" className="text-lg font-extrabold text-primary">IMHUNGRY</Link>
+      <div className="size-10" />
+    </div>
   );
 }
 
@@ -58,7 +89,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen bg-background">
       <AppSidebar />
-      <main className="flex-1 min-w-0">{children}</main>
+      <div className="flex-1 min-w-0 flex flex-col">
+        <MobileTopBar />
+        <main className="flex-1 min-w-0">{children}</main>
+      </div>
     </div>
   );
 }
