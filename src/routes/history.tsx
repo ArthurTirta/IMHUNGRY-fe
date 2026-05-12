@@ -12,7 +12,6 @@ export const Route = createFileRoute("/history")({
   head: () => ({ meta: [{ title: "Chat History — IMHUNGRY" }] }),
 });
 
-const sessions = [
 // New API contract: chat sessions and recipes are separate tables.
 // `recipeId` joins to the recipes table; `published` reflects recipes.visibility.
 const initialSessions = [
