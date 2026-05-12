@@ -1,11 +1,11 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, MessageSquare, UtensilsCrossed, Star, Settings, HelpCircle, ChefHat, Menu, LayoutDashboard } from "lucide-react";
+import { LogOut, MessageSquare, UtensilsCrossed, Star, Settings, HelpCircle, ChefHat, Menu, LayoutDashboard } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useState } from "react";
+import { ThemeToggle, ThemeToggleIcon } from "@/components/ThemeToggle";
 
 const nav = [
-  { to: "/", label: "Home", icon: Home },
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/history", label: "Chat History", icon: MessageSquare },
   { to: "/library", label: "Book Recipe", icon: UtensilsCrossed },
@@ -15,7 +15,7 @@ const nav = [
 function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
   const { pathname } = useLocation();
   return (
-    <div className="flex flex-col h-full px-4 py-6">
+    <div className="flex flex-col h-full px-4 py-6 overflow-hidden">
       <Link to="/" onClick={onNavigate} className="flex items-center gap-3 px-2 mb-8">
         <div className="size-10 rounded-xl bg-gradient-to-br from-primary to-[oklch(0.76_0.18_45)] grid place-items-center shadow-[var(--shadow-glow)]">
           <ChefHat className="size-5 text-primary-foreground" />
@@ -25,9 +25,9 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
           <div className="text-xs text-muted-foreground">Culinary Intelligence</div>
         </div>
       </Link>
-      <nav className="flex flex-col gap-1 flex-1">
+      <nav className="flex flex-col gap-1 flex-1 min-h-0 overflow-y-auto">
         {nav.map(({ to, label, icon: Icon }) => {
-          const active = pathname === to || (to !== "/" && pathname.startsWith(to));
+          const active = pathname === to || pathname.startsWith(to + "/");
           return (
             <Link
               key={to}
@@ -47,12 +47,20 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
         })}
       </nav>
       <div className="flex flex-col gap-1 pt-4 border-t border-border">
+        <ThemeToggle />
         <button className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-sidebar-foreground hover:bg-secondary">
           <Settings className="size-4" /> Settings
         </button>
         <button className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-sidebar-foreground hover:bg-secondary">
           <HelpCircle className="size-4" /> Support
         </button>
+        <Link
+          to="/"
+          onClick={onNavigate}
+          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-destructive hover:bg-destructive/10"
+        >
+          <LogOut className="size-4" /> Leave
+        </Link>
       </div>
     </div>
   );
@@ -60,7 +68,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
 
 export function AppSidebar() {
   return (
-    <aside className="hidden md:flex w-64 shrink-0 flex-col border-r border-border bg-sidebar">
+    <aside className="hidden md:flex sticky top-0 h-screen w-64 shrink-0 flex-col border-r border-border bg-sidebar overflow-hidden">
       <SidebarBody />
     </aside>
   );
@@ -81,7 +89,7 @@ export function MobileTopBar() {
         </SheetContent>
       </Sheet>
       <Link to="/" className="text-lg font-extrabold text-primary">IMHUNGRY</Link>
-      <div className="size-10" />
+      <ThemeToggleIcon />
     </div>
   );
 }

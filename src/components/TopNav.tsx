@@ -3,6 +3,7 @@ import { MapPin, User, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useState } from "react";
+import { ThemeToggleIcon } from "@/components/ThemeToggle";
 
 const links = [
   { to: "/chat/seblak", label: "Chat" },
@@ -56,6 +57,7 @@ export function TopNav() {
           })}
         </nav>
         <div className="flex items-center gap-1 md:gap-3">
+          <ThemeToggleIcon />
           <button className="size-9 grid place-items-center rounded-full text-primary hover:bg-secondary">
             <MapPin className="size-5" />
           </button>
