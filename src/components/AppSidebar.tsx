@@ -27,7 +27,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
       </Link>
       <nav className="flex flex-col gap-1 flex-1 min-h-0 overflow-y-auto">
         {nav.map(({ to, label, icon: Icon }) => {
-          const active = pathname === to || (to !== "/" && pathname.startsWith(to));
+          const active = pathname === to || pathname.startsWith(to + "/");
           return (
             <Link
               key={to}
