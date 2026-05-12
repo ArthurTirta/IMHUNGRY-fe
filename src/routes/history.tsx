@@ -2,8 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppSidebar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, Plus, MessageSquare, Sparkles, ListChecks, Tag, Clock, Flame, ArrowUpDown } from "lucide-react";
+import { Search, Plus, MessageSquare, Sparkles, ListChecks, Tag, Clock, Flame, ArrowUpDown, Globe, Check } from "lucide-react";
 import { useMemo, useState } from "react";
+import { toast } from "sonner";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/history")({
@@ -11,16 +12,27 @@ export const Route = createFileRoute("/history")({
   head: () => ({ meta: [{ title: "Chat History — IMHUNGRY" }] }),
 });
 
-const sessions = [
-  { id: "seblak", date: "Today, 2:30 PM", ts: 3, title: "Perfecting Seblak Bandung", img: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=700&q=70", chips: [{ icon: ListChecks, label: "8 Steps" }, { icon: Tag, label: "Rp 35.000", warm: true }], ai: true },
-  { id: "vegan", date: "Yesterday, 6:15 PM", ts: 2, title: "Quick Weeknight Vegan Meal Prep", img: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=700&q=70", chips: [{ icon: ListChecks, label: "12 Steps" }, { icon: Tag, label: "$24.50", warm: true }] },
-  { id: "wellington", date: "Oct 20, 2023", ts: 1, title: "Mastering the Reverse Sear", img: "https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=700&q=70", chips: [{ icon: Clock, label: "45 mins" }, { icon: Flame, label: "Advanced" }], ai: true },
-  { id: "ramen", date: "Oct 12, 2023", ts: 0, title: "Tonkotsu Ramen From Scratch", img: "https://images.unsplash.com/photo-1623341214825-9f4f963727da?auto=format&fit=crop&w=700&q=70", chips: [{ icon: ListChecks, label: "20 Steps" }, { icon: Flame, label: "Expert" }], ai: true },
+// New API contract: chat sessions and recipes are separate tables.
+// `recipeId` joins to the recipes table; `published` reflects recipes.visibility.
+const initialSessions = [
+  { id: "seblak", date: "Today, 2:30 PM", ts: 3, title: "Perfecting Seblak Bandung", img: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=700&q=70", chips: [{ icon: ListChecks, label: "8 Steps" }, { icon: Tag, label: "Rp 35.000", warm: true }], recipeId: "r-seblak", published: false },
+  { id: "vegan", date: "Yesterday, 6:15 PM", ts: 2, title: "Quick Weeknight Vegan Meal Prep", img: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=700&q=70", chips: [{ icon: ListChecks, label: "12 Steps" }, { icon: Tag, label: "$24.50", warm: true }], recipeId: null, published: false },
+  { id: "wellington", date: "Oct 20, 2023", ts: 1, title: "Mastering the Reverse Sear", img: "https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=700&q=70", chips: [{ icon: Clock, label: "45 mins" }, { icon: Flame, label: "Advanced" }], recipeId: "r-well", published: true },
+  { id: "ramen", date: "Oct 12, 2023", ts: 0, title: "Tonkotsu Ramen From Scratch", img: "https://images.unsplash.com/photo-1623341214825-9f4f963727da?auto=format&fit=crop&w=700&q=70", chips: [{ icon: ListChecks, label: "20 Steps" }, { icon: Flame, label: "Expert" }], recipeId: "r-ramen", published: false },
 ];
 
 function HistoryPage() {
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<"newest" | "oldest" | "az">("newest");
+  const [sessions, setSessions] = useState(initialSessions);
+  const togglePublish = (id: string) => {
+    setSessions((prev) => prev.map((s) => {
+      if (s.id !== id) return s;
+      const next = !s.published;
+      toast.success(next ? "Recipe published to global feed" : "Recipe set to private");
+      return { ...s, published: next };
+    }));
+  };
   const visible = useMemo(() => {
     const f = sessions.filter((s) => s.title.toLowerCase().includes(q.toLowerCase()));
     if (sort === "az") return [...f].sort((a, b) => a.title.localeCompare(b.title));
@@ -63,9 +75,14 @@ function HistoryPage() {
             <div key={s.id} className="bg-card rounded-2xl overflow-hidden border border-border shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-elevated)] transition-shadow">
               <div className="relative h-44">
                 <img src={s.img} alt={s.title} className="w-full h-full object-cover" />
-                {s.ai && (
+                {s.recipeId && (
                   <span className="absolute top-3 left-3 inline-flex items-center gap-1 bg-background/90 backdrop-blur text-foreground px-2.5 py-1 rounded-md text-xs font-medium">
                     <Sparkles className="size-3 text-[oklch(0.55_0.2_290)]" /> AI Recipe
+                  </span>
+                )}
+                {s.recipeId && s.published && (
+                  <span className="absolute top-3 right-3 inline-flex items-center gap-1 bg-[oklch(0.6_0.14_160)] text-white px-2.5 py-1 rounded-md text-xs font-medium">
+                    <Globe className="size-3" /> Global
                   </span>
                 )}
               </div>
@@ -79,9 +96,20 @@ function HistoryPage() {
                     </span>
                   ))}
                 </div>
-                <Button asChild variant="outline" className="w-full rounded-full h-10 border-primary text-primary hover:bg-primary/5">
-                  <Link to="/chat/$sessionId" params={{ sessionId: s.id }}><MessageSquare className="size-4" /> Continue Chat</Link>
-                </Button>
+                <div className="flex flex-col gap-2">
+                  <Button asChild variant="outline" className="w-full rounded-full h-10 border-primary text-primary hover:bg-primary/5">
+                    <Link to="/chat/$sessionId" params={{ sessionId: s.id }}><MessageSquare className="size-4" /> Continue Chat</Link>
+                  </Button>
+                  {s.recipeId && (
+                    <Button
+                      onClick={() => togglePublish(s.id)}
+                      variant={s.published ? "secondary" : "default"}
+                      className="w-full rounded-full h-10"
+                    >
+                      {s.published ? (<><Check className="size-4" /> Published — Make Private</>) : (<><Globe className="size-4" /> Upload to Global Feed</>)}
+                    </Button>
+                  )}
+                </div>
               </div>
             </div>
           ))}

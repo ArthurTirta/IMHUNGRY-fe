@@ -1,11 +1,12 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, MessageSquare, UtensilsCrossed, Star, Settings, HelpCircle, ChefHat, Menu } from "lucide-react";
+import { Home, MessageSquare, UtensilsCrossed, Star, Settings, HelpCircle, ChefHat, Menu, LayoutDashboard } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useState } from "react";
 
 const nav = [
   { to: "/", label: "Home", icon: Home },
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/history", label: "Chat History", icon: MessageSquare },
   { to: "/library", label: "Book Recipe", icon: UtensilsCrossed },
   { to: "/favorites", label: "Favorites", icon: Star },
