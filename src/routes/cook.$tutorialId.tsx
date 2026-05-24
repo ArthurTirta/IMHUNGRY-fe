@@ -4,18 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Bookmark, Check, Clock, ChefHat, DollarSign, ArrowLeft, MessageCircleQuestion, Pause } from "lucide-react";
 import { useEffect, useState } from "react";
+import { stepsData } from "@/mock/cook";
 
 export const Route = createFileRoute("/cook/$tutorialId")({
   component: CookMode,
   head: () => ({ meta: [{ title: "Cook Mode — IMHUNGRY" }] }),
 });
-
-const stepsData = [
-  { n: 1, title: "Prep the Beef", desc: "Season the beef tenderloin generously with salt and pepper. Sear on all sides in a hot skillet with oil until browned.", done: true },
-  { n: 2, title: "Make Duxelles", desc: "Finely chop the mushrooms, shallots, and thyme. Sauté in butter until all moisture has evaporated and the mixture is a dry paste.", current: true, timer: { label: "COOK DOWN MUSHROOMS", value: 263 } },
-  { n: 3, title: "Wrap and Chill", desc: "Lay out prosciutto, spread duxelles, and wrap the beef tightly. Chill in the fridge to set the shape." },
-  { n: 4, title: "Pastry & Bake", desc: "Wrap the chilled log in puff pastry, brush with egg wash, score the top, and bake until golden brown." },
-];
 
 function fmt(s: number) {
   const m = Math.floor(s / 60).toString().padStart(2, "0");
