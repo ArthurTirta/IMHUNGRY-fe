@@ -1,37 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppSidebar";
 import { ChefHat, Star, Globe, Clock, Pencil, Sparkles } from "lucide-react";
+import { dashboardStats as stats, recentlyModified, topPublished } from "@/mock/dashboard";
 
 export const Route = createFileRoute("/dashboard")({
   component: DashboardPage,
   head: () => ({ meta: [{ title: "Dashboard — IMHUNGRY" }] }),
 });
-
-// Mocked aggregate stats — sourced from the new `recipes` table contract.
-const stats = {
-  menuCreated: 24,
-  publishedCount: 11,
-  topStars: 612,
-};
-
-const recentlyModified = {
-  id: "seblak",
-  title: "Spicy Seblak Bandung",
-  img: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=70",
-  updatedAt: "Today, 14:30",
-  status: "Private" as const,
-  steps: 8,
-  region: "Jawa Barat",
-};
-
-const topPublished = {
-  id: "wellington",
-  title: "Heritage Roast Chicken",
-  img: "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=900&q=70",
-  stars: 612,
-  publishedAt: "Oct 12, 2023",
-  region: "Jakarta Selatan",
-};
 
 function StatCard({ icon: Icon, label, value, sub, accent }: { icon: any; label: string; value: string | number; sub?: string; accent?: boolean }) {
   return (

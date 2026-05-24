@@ -2,29 +2,21 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppSidebar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, Plus, MessageSquare, Sparkles, ListChecks, Tag, Clock, Flame, ArrowUpDown, Globe, Check } from "lucide-react";
+import { Search, Plus, MessageSquare, Sparkles, ArrowUpDown, Globe, Check } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { historySessions } from "@/mock/history";
 
 export const Route = createFileRoute("/history")({
   component: HistoryPage,
   head: () => ({ meta: [{ title: "Chat History — IMHUNGRY" }] }),
 });
 
-// New API contract: chat sessions and recipes are separate tables.
-// `recipeId` joins to the recipes table; `published` reflects recipes.visibility.
-const initialSessions = [
-  { id: "seblak", date: "Today, 2:30 PM", ts: 3, title: "Perfecting Seblak Bandung", img: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=700&q=70", chips: [{ icon: ListChecks, label: "8 Steps" }, { icon: Tag, label: "Rp 35.000", warm: true }], recipeId: "r-seblak", published: false },
-  { id: "vegan", date: "Yesterday, 6:15 PM", ts: 2, title: "Quick Weeknight Vegan Meal Prep", img: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=700&q=70", chips: [{ icon: ListChecks, label: "12 Steps" }, { icon: Tag, label: "$24.50", warm: true }], recipeId: null, published: false },
-  { id: "wellington", date: "Oct 20, 2023", ts: 1, title: "Mastering the Reverse Sear", img: "https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=700&q=70", chips: [{ icon: Clock, label: "45 mins" }, { icon: Flame, label: "Advanced" }], recipeId: "r-well", published: true },
-  { id: "ramen", date: "Oct 12, 2023", ts: 0, title: "Tonkotsu Ramen From Scratch", img: "https://images.unsplash.com/photo-1623341214825-9f4f963727da?auto=format&fit=crop&w=700&q=70", chips: [{ icon: ListChecks, label: "20 Steps" }, { icon: Flame, label: "Expert" }], recipeId: "r-ramen", published: false },
-];
-
 function HistoryPage() {
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<"newest" | "oldest" | "az">("newest");
-  const [sessions, setSessions] = useState(initialSessions);
+  const [sessions, setSessions] = useState(historySessions);
   const togglePublish = (id: string) => {
     setSessions((prev) => prev.map((s) => {
       if (s.id !== id) return s;
@@ -37,7 +29,7 @@ function HistoryPage() {
     const f = sessions.filter((s) => s.title.toLowerCase().includes(q.toLowerCase()));
     if (sort === "az") return [...f].sort((a, b) => a.title.localeCompare(b.title));
     return [...f].sort((a, b) => (sort === "newest" ? b.ts - a.ts : a.ts - b.ts));
-  }, [q, sort]);
+  }, [q, sort, sessions]);
   return (
     <AppShell>
       <div className="px-8 py-8">
