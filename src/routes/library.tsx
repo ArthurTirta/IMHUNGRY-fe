@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppSidebar";
 import { Input } from "@/components/ui/input";
 import { Search, MapPin, Star, ArrowUpDown, Globe, Lock, Pencil } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
@@ -11,14 +11,19 @@ import { globalRecipes, myRecipes as myInitialRecipes, fmtPrice } from "@/mock/l
 export const Route = createFileRoute("/library")({
   component: LibraryPage,
   head: () => ({ meta: [{ title: "Community Feed — IMHUNGRY" }] }),
+  validateSearch: (s: Record<string, unknown>) => ({
+    tab: (s.tab === "mine" ? "mine" : "global") as "mine" | "global",
+  }),
 });
 
 type Tab = "global" | "mine";
 
 function LibraryPage() {
+  const { tab: initialTab } = Route.useSearch();
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<"stars" | "price-asc" | "price-desc" | "az">("stars");
-  const [tab, setTab] = useState<Tab>("global");
+  const [tab, setTab] = useState<Tab>(initialTab);
+  useEffect(() => { setTab(initialTab); }, [initialTab]);
   const [myRecipes, setMyRecipes] = useState(myInitialRecipes);
   const togglePublish = (id: string) => {
     setMyRecipes((prev) => prev.map((r) => {
