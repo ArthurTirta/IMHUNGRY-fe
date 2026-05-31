@@ -7,9 +7,9 @@ import { ThemeToggle, ThemeToggleIcon } from "@/components/ThemeToggle";
 
 const nav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/history", label: "Chat History", icon: MessageSquare },
   { to: "/library", label: "Book Recipe", icon: UtensilsCrossed },
   { to: "/favorites", label: "Favorites", icon: Star },
+  { to: "/history", label: "Chat History", icon: MessageSquare },
 ] as const;
 
 function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
