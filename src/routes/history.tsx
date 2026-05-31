@@ -7,6 +7,8 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { historySessions } from "@/mock/history";
+import { BookOpen } from "lucide-react";
+import heroImg from "@/assets/history-hero.jpg";
 
 export const Route = createFileRoute("/history")({
   component: HistoryPage,
@@ -33,6 +35,20 @@ function HistoryPage() {
   return (
     <AppShell>
       <div className="px-8 py-8">
+        <div className="relative overflow-hidden rounded-2xl border border-border bg-card mb-8">
+          <img
+            src={heroImg}
+            alt="Open recipe book with floating spices"
+            width={1280}
+            height={512}
+            className="w-full h-40 sm:h-48 object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/40 to-transparent" />
+          <div className="absolute inset-0 flex flex-col justify-center px-6 sm:px-10">
+            <p className="text-xs uppercase tracking-wider text-primary font-semibold">Your Kitchen Journal</p>
+            <h2 className="text-2xl sm:text-3xl font-bold mt-1 max-w-md">Every chat is a recipe in the making.</h2>
+          </div>
+        </div>
         <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
           <div>
             <h1 className="text-3xl font-bold">Chat History</h1>
@@ -56,9 +72,14 @@ function HistoryPage() {
             </Select>
           </div>
         </div>
-        <Button asChild size="lg" className="w-full h-12 rounded-full mb-8 text-base">
-          <Link to="/chat/seblak"><Plus className="size-5" /> Start Cooking</Link>
-        </Button>
+        <div className="grid sm:grid-cols-2 gap-3 mb-8">
+          <Button asChild size="lg" className="h-12 rounded-full text-base">
+            <Link to="/chat/$sessionId" params={{ sessionId: "seblak" }}><Plus className="size-5" /> Start Cooking</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline" className="h-12 rounded-full text-base border-primary text-primary hover:bg-primary/5">
+            <Link to="/library" search={{ tab: "mine" }}><BookOpen className="size-5" /> View My Recipes</Link>
+          </Button>
+        </div>
         {visible.length === 0 && (
           <div className="text-center text-muted-foreground py-16 bg-card rounded-2xl border border-border">No chats match "{q}".</div>
         )}
