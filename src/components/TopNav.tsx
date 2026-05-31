@@ -1,7 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { MapPin, User, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { useState } from "react";
 import { ThemeToggleIcon } from "@/components/ThemeToggle";
 
@@ -25,6 +25,8 @@ export function TopNav() {
               </button>
             </SheetTrigger>
             <SheetContent side="left" className="w-72">
+              <SheetTitle className="sr-only">Navigation menu</SheetTitle>
+              <SheetDescription className="sr-only">Application navigation</SheetDescription>
               <nav className="flex flex-col gap-2 mt-8">
                 {links.map((l) => (
                   <Link key={l.to} to={l.to} onClick={() => setOpen(false)} className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-secondary">

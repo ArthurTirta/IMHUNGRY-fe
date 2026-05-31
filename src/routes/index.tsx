@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import { TopNav } from "@/components/TopNav";
+import { PublicNav } from "@/components/PublicNav";
+import { getValidAuthSession } from "@/lib/api";
 import { UserPlus, MessageSquare, PlayCircle, BookOpen, CheckCircle2, ArrowRight } from "lucide-react";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
@@ -37,6 +38,7 @@ const heroFoods = [
 
 function Index() {
   const root = useRef<HTMLDivElement>(null);
+  const session = getValidAuthSession();
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -91,7 +93,7 @@ function Index() {
 
   return (
     <div ref={root} className="min-h-screen bg-background">
-      <TopNav />
+      <PublicNav />
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 grid grid-cols-3 md:grid-cols-6 opacity-40">
@@ -109,10 +111,14 @@ function Index() {
           </p>
           <div className="hero-cta mt-8 flex flex-wrap justify-center gap-3">
             <Button asChild size="lg" className="rounded-full px-7 h-12 text-base shadow-[var(--shadow-elevated)]">
-              <Link to="/register">Start Cooking Now</Link>
+              <Link to={session ? "/dashboard" : "/register"}>
+                {session ? "Go to My Kitchen" : "Start Cooking Now"}
+              </Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="rounded-full px-7 h-12 text-base bg-background/80">
-              <Link to="/library"><PlayCircle className="size-5" /> See How It Works</Link>
+              <Link to="/library" search={{ tab: "global" }}>
+                <PlayCircle className="size-5" /> See How It Works
+              </Link>
             </Button>
           </div>
         </div>
@@ -173,11 +179,13 @@ function Index() {
 
       {/* CTA */}
       <section className="bg-[var(--gradient-hero)]">
-        <div className="cta-block max-w-3xl mx-auto text-center px-6 py-20 text-primary-foreground">
+        <div className="cta-block max-w-3xl mx-auto text-center px-6 py-20 ">
           <h2 className="text-3xl md:text-4xl font-bold">Join the Future of Cooking</h2>
-          <p className="mt-3 opacity-90">Experience the perfect blend of AI intelligence and culinary passion.</p>
+          <p className="mt-3 opacity-90 font-bold">Experience the perfect blend of AI intelligence and culinary passion.</p>
           <Button asChild size="lg" variant="secondary" className="mt-8 rounded-full h-12 px-8 text-base bg-background text-primary hover:bg-background/90">
-            <Link to="/register">Start Cooking Now <ArrowRight className="size-4" /></Link>
+            <Link to={session ? "/dashboard" : "/register"}>
+              {session ? "Go to My Kitchen" : "Start Cooking Now"} <ArrowRight className="size-4" />
+            </Link>
           </Button>
         </div>
       </section>
@@ -186,8 +194,8 @@ function Index() {
         <div className="max-w-6xl mx-auto px-6 py-8 flex flex-wrap justify-between items-center gap-4">
           <span className="text-xl font-extrabold text-primary">IMHUNGRY</span>
           <div className="flex gap-6 text-sm text-muted-foreground">
-            <Link to="/library" className="hover:text-foreground">Library</Link>
-            <Link to="/cook/wellington" className="hover:text-foreground">Cook Mode</Link>
+            <Link to="/library" search={{ tab: "global" }} className="hover:text-foreground">Library</Link>
+            <Link to="/login" className="hover:text-foreground">Log in</Link>
           </div>
         </div>
       </footer>

@@ -1,93 +1,154 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppSidebar";
 import { Button } from "@/components/ui/button";
-import { Star, Clock, PlayCircle, Search, ArrowUpDown } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Star, PlayCircle, Search, ArrowUpDown, Loader2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { favorites as favs } from "@/mock/favorites";
+import { toast } from "sonner";
+import {
+  getStarredLibrary, toggleStar, getCurrentUserId, type LibraryItem,
+} from "@/lib/api";
 
 export const Route = createFileRoute("/favorites")({
   component: FavoritesPage,
   head: () => ({ meta: [{ title: "My Favorites — IMHUNGRY" }] }),
 });
 
+function ytThumb(videoId: string) {
+  return videoId
+    ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
+    : "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=800&q=70";
+}
+
 function FavoritesPage() {
-  const [tab, setTab] = useState<"starred" | "saved">("starred");
   const [q, setQ] = useState("");
-  const [sort, setSort] = useState<"rating" | "fastest" | "az">("rating");
+  const [sort, setSort] = useState<"stars" | "az">("stars");
+  const [recipes, setRecipes] = useState<LibraryItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const userId = getCurrentUserId();
+
+  useEffect(() => {
+    if (!userId) {
+      setRecipes([]);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    getStarredLibrary()
+      .then(setRecipes)
+      .catch((e) => toast.error("Gagal memuat favorites: " + e.message))
+      .finally(() => setLoading(false));
+  }, [userId]);
+
+  const handleUnstar = async (r: LibraryItem) => {
+    try {
+      await toggleStar(r.id);
+      setRecipes((prev) => prev.filter((item) => item.id !== r.id));
+      toast.success(`"${r.title}" dihapus dari favorites`);
+    } catch (e: unknown) {
+      toast.error("Gagal menghapus bintang: " + (e instanceof Error ? e.message : String(e)));
+    }
+  };
+
   const visible = useMemo(() => {
-    const f = favs.filter((x) => x.title.toLowerCase().includes(q.toLowerCase()) || x.author.toLowerCase().includes(q.toLowerCase()));
+    const f = recipes.filter(
+      (r) =>
+        r.title.toLowerCase().includes(q.toLowerCase()) ||
+        r.creator.toLowerCase().includes(q.toLowerCase()),
+    );
     const arr = [...f];
-    if (sort === "rating") arr.sort((a, b) => b.rating - a.rating);
-    if (sort === "fastest") arr.sort((a, b) => a.timeMin - b.timeMin);
+    if (sort === "stars") arr.sort((a, b) => b.stars - a.stars);
     if (sort === "az") arr.sort((a, b) => a.title.localeCompare(b.title));
     return arr;
-  }, [q, sort]);
+  }, [q, sort, recipes]);
+
   return (
     <AppShell>
-      <div className="px-8 py-8">
-        <h1 className="text-3xl font-bold">My Favorites</h1>
-        <p className="text-muted-foreground mt-1">Your curated collection of starred recipes.</p>
-        <div className="flex flex-wrap items-center justify-between gap-3 mt-6 mb-6">
-          <div className="inline-flex bg-card rounded-full p-1 border border-border">
-            {(["starred", "saved"] as const).map((t) => (
-              <button
-                key={t}
-                onClick={() => setTab(t)}
-                className={`px-5 py-2 rounded-full text-sm font-medium transition-colors ${tab === t ? "bg-secondary text-foreground" : "text-muted-foreground"}`}
+      <div className="px-4 py-6 md:px-8 md:py-8">
+        <h1 className="text-2xl md:text-3xl font-bold">My Favorites</h1>
+        <p className="text-muted-foreground mt-1">
+          Resep global yang kamu beri bintang di Book Recipe.
+        </p>
+
+        <div className="flex flex-wrap gap-3 mt-6 mb-8">
+          <div className="relative flex-1 min-w-64">
+            <Search className="size-4 absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search by name or chef..."
+              className="pl-11 h-11 rounded-full bg-card"
+            />
+          </div>
+          <Select value={sort} onValueChange={(v) => setSort(v as typeof sort)}>
+            <SelectTrigger className="h-11 rounded-full bg-card w-44">
+              <ArrowUpDown className="size-4 mr-1 text-muted-foreground" />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="stars">Most stars</SelectItem>
+              <SelectItem value="az">Name (A–Z)</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        {loading && (
+          <div className="flex justify-center py-20">
+            <Loader2 className="size-8 animate-spin text-muted-foreground" />
+          </div>
+        )}
+
+        {!loading && visible.length === 0 && (
+          <div className="text-center text-muted-foreground py-16 bg-card rounded-2xl border border-border">
+            {q
+              ? `Tidak ada favorites yang cocok dengan "${q}".`
+              : "Belum ada resep favorit. Beri bintang di Global Recipe!"}
+          </div>
+        )}
+
+        {!loading && visible.length > 0 && (
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4 md:gap-5">
+            {visible.map((r) => (
+              <div
+                key={r.id}
+                className="bg-card rounded-xl md:rounded-2xl overflow-hidden border border-border shadow-(--shadow-soft) flex flex-col"
               >
-                {t === "starred" ? "Starred Recipes" : "Saved Collections"}
-              </button>
+                <Link to="/cook/$tutorialId" params={{ tutorialId: r.id }} className="block">
+                  <div className="relative aspect-square sm:aspect-4/3 overflow-hidden">
+                    <img
+                      src={ytThumb(r.video_id)}
+                      alt={r.title}
+                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={(e) => { e.preventDefault(); handleUnstar(r); }}
+                      className="absolute top-1.5 right-1.5 md:top-3 md:right-3 size-6 md:size-8 grid place-items-center rounded-full bg-background/90 backdrop-blur hover:bg-background"
+                      aria-label="Remove from favorites"
+                    >
+                      <Star className="size-3 md:size-4 fill-primary text-primary" />
+                    </button>
+                  </div>
+                </Link>
+                <div className="p-2.5 md:p-5 flex-1 flex flex-col">
+                  <h3 className="font-bold text-xs sm:text-sm md:text-lg leading-tight line-clamp-2">{r.title}</h3>
+                  <p className="text-[10px] md:text-sm text-muted-foreground mt-0.5 md:mt-1 truncate">By {r.creator}</p>
+                  <div className="flex items-center gap-1.5 mt-1.5 md:mt-3 text-[10px] md:text-xs">
+                    <span className="inline-flex items-center gap-0.5 font-bold text-primary">
+                      <Star className="size-3 md:size-3.5 fill-current" /> {r.stars}
+                    </span>
+                  </div>
+                  <Button asChild size="sm" className="w-full mt-2 md:mt-4 rounded-full h-8 md:h-10 text-xs md:text-sm">
+                    <Link to="/cook/$tutorialId" params={{ tutorialId: r.id }}>
+                      <PlayCircle className="size-3 md:size-4" /> Cook
+                    </Link>
+                  </Button>
+                </div>
+              </div>
             ))}
           </div>
-          <div className="flex flex-wrap gap-3 flex-1 sm:justify-end">
-            <div className="relative w-full sm:w-72">
-              <Search className="size-4 absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or chef..." className="pl-11 h-11 rounded-full bg-card" />
-            </div>
-            <Select value={sort} onValueChange={(v) => setSort(v as typeof sort)}>
-              <SelectTrigger className="h-11 rounded-full bg-card w-44">
-                <ArrowUpDown className="size-4 mr-1 text-muted-foreground" />
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="rating">Top rated</SelectItem>
-                <SelectItem value="fastest">Fastest cook</SelectItem>
-                <SelectItem value="az">Name (A–Z)</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-        {visible.length === 0 && (
-          <div className="text-center text-muted-foreground py-16 bg-card rounded-2xl border border-border">No favorites match "{q}".</div>
-        )}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {visible.map((f) => (
-            <div key={f.id} className="bg-card rounded-2xl overflow-hidden border border-border shadow-[var(--shadow-soft)]">
-              <div className="relative aspect-[4/3]">
-                <img src={f.img} alt={f.title} className="w-full h-full object-cover" />
-                <span className={`absolute top-3 left-3 bg-background/90 backdrop-blur px-2.5 py-1 rounded-md text-xs font-medium ${f.color}`}>{f.tag}</span>
-                <button className="absolute top-3 right-3 size-8 grid place-items-center rounded-full bg-background/90 backdrop-blur">
-                  <Star className="size-4 fill-primary text-primary" />
-                </button>
-              </div>
-              <div className="p-5">
-                <h3 className="font-bold text-lg leading-tight">{f.title}</h3>
-                <p className="text-sm text-muted-foreground mt-1">By {f.author}</p>
-                <div className="flex items-center gap-3 mt-3 text-xs">
-                  <span className="inline-flex items-center gap-1 font-bold text-[oklch(0.75_0.15_85)]"><Star className="size-3.5 fill-current" /> {f.rating}</span>
-                  <span className="inline-flex items-center gap-1 text-muted-foreground"><Clock className="size-3.5" /> {f.timeMin} min</span>
-                </div>
-                <Button asChild className="w-full mt-4 rounded-full h-10">
-                  <Link to="/cook/$tutorialId" params={{ tutorialId: f.id }}><PlayCircle className="size-4" /> Start Cooking</Link>
-                </Button>
-              </div>
-            </div>
-          ))}
-        </div>
-        {tab === "saved" && visible.length > 0 && (
-          <p className="text-xs text-muted-foreground mt-4 text-center">Showing your saved collections (mock data).</p>
         )}
       </div>
     </AppShell>

@@ -1,9 +1,10 @@
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { LogOut, MessageSquare, UtensilsCrossed, Star, Settings, HelpCircle, ChefHat, Menu, LayoutDashboard } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { useState } from "react";
 import { ThemeToggle, ThemeToggleIcon } from "@/components/ThemeToggle";
+import { logout } from "@/lib/api";
 
 const nav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -14,6 +15,14 @@ const nav = [
 
 function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+
+  const handleLeave = () => {
+    logout();
+    onNavigate?.();
+    navigate({ to: "/" });
+  };
+
   return (
     <div className="flex flex-col h-full px-4 py-6 overflow-hidden">
       <Link to="/" onClick={onNavigate} className="flex items-center gap-3 px-2 mb-8">
@@ -54,13 +63,13 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
         <button className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-sidebar-foreground hover:bg-secondary">
           <HelpCircle className="size-4" /> Support
         </button>
-        <Link
-          to="/"
-          onClick={onNavigate}
-          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-destructive hover:bg-destructive/10"
+        <button
+          type="button"
+          onClick={handleLeave}
+          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-destructive hover:bg-destructive/10 w-full text-left"
         >
           <LogOut className="size-4" /> Leave
-        </Link>
+        </button>
       </div>
     </div>
   );
@@ -84,7 +93,9 @@ export function MobileTopBar() {
             <Menu className="size-5" />
           </button>
         </SheetTrigger>
-        <SheetContent side="left" className="p-0 w-72 bg-sidebar">
+        <SheetContent side="left" className="p-0 w-72 bg-sidebar [&>button]:hidden">
+          <SheetTitle className="sr-only">Navigation menu</SheetTitle>
+          <SheetDescription className="sr-only">IMHUNGRY app navigation</SheetDescription>
           <SidebarBody onNavigate={() => setOpen(false)} />
         </SheetContent>
       </Sheet>
