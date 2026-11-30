@@ -7,6 +7,7 @@ import { ToolBoxList } from "@/components/ToolBox";
 import {
   Bookmark, Check, Clock, ChefHat, DollarSign, ArrowLeft,
   MessageCircleQuestion, Loader2, Play, Radio,
+  ChevronDown, ChevronUp, UtensilsCrossed, ShoppingBasket,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -100,7 +101,10 @@ function CookMode() {
   }, [tutorialId, navigate]);
 
   const steps = recipe?.tutorial?.steps ?? [];
+  const ingredients = recipe?.tutorial?.ingredients ?? [];
+  const tools = recipe?.tutorial?.tools ?? [];
   const estimatedBudget = recipe?.estimated_budget ?? 0;
+  const [showBahan, setShowBahan] = useState(false);
 
   // -------------------------------------------------------------------------
   // Scroll active step into view (inside the steps panel, not the whole page)
@@ -262,6 +266,82 @@ function CookMode() {
               </>
             )}
           </div>
+
+          {/* Bahan & Alat — collapsible */}
+          {!loading && (ingredients.length > 0 || tools.length > 0) && (
+            <div className="bg-card rounded-2xl border border-border shadow-[var(--shadow-soft)] overflow-hidden">
+              <button
+                onClick={() => setShowBahan((v) => !v)}
+                className="w-full flex items-center justify-between px-5 py-4 text-sm font-semibold hover:bg-secondary/40 transition-colors"
+              >
+                <span className="flex items-center gap-2">
+                  <ShoppingBasket className="size-4 text-primary" />
+                  Bahan & Alat
+                  <span className="text-xs font-normal text-muted-foreground">
+                    ({ingredients.length} bahan{tools.length > 0 ? `, ${tools.length} alat` : ""})
+                  </span>
+                </span>
+                {showBahan
+                  ? <ChevronUp className="size-4 text-muted-foreground" />
+                  : <ChevronDown className="size-4 text-muted-foreground" />}
+              </button>
+
+              {showBahan && (
+                <div className="px-5 pb-5 space-y-4 border-t border-border pt-4">
+                  {/* Bahan */}
+                  {ingredients.length > 0 && (
+                    <div>
+                      <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2 flex items-center gap-1.5">
+                        <ShoppingBasket className="size-3" /> Bahan-Bahan
+                      </h3>
+                      <ul className="space-y-1.5">
+                        {ingredients.map((ing) => (
+                          <li key={ing.name} className="flex justify-between items-start text-sm gap-3">
+                            <span className="text-foreground">{ing.name}</span>
+                            <span className="text-muted-foreground whitespace-nowrap shrink-0">
+                              {ing.amount}
+                              {ing.price > 0 && (
+                                <span className="ml-1 text-primary">
+                                  · Rp {new Intl.NumberFormat("id-ID").format(ing.price)}
+                                </span>
+                              )}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {/* Alat */}
+                  {tools.length > 0 && (
+                    <div>
+                      <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2 flex items-center gap-1.5">
+                        <UtensilsCrossed className="size-3" /> Alat Masak
+                      </h3>
+                      <div className="flex flex-wrap gap-2">
+                        {tools.map((t) => (
+                          <span key={t.name} className="text-xs bg-secondary px-2.5 py-1 rounded-md border border-border">
+                            {t.name}
+                            {t.amount && t.amount !== "1" && (
+                              <span className="text-muted-foreground ml-1">×{t.amount}</span>
+                            )}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {/* Total budget */}
+                  {estimatedBudget > 0 && (
+                    <p className="text-xs text-muted-foreground border-t border-border pt-3 flex justify-between">
+                      <span>Estimasi total</span>
+                      <span className="text-primary font-semibold">
+                        Rp {new Intl.NumberFormat("id-ID").format(estimatedBudget)}
+                      </span>
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Back / Ask buttons — kembali ke chat session resep ini */}
           <div className="flex justify-between items-center gap-3">

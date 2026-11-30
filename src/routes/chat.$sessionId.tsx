@@ -4,13 +4,13 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
   Paperclip, Mic, Send, MoreVertical, Sparkles, CheckCircle2, ChefHat,
-  UtensilsCrossed, ListChecks, ArrowRight, Loader2,
+  UtensilsCrossed, ListChecks, ArrowRight, Loader2, ExternalLink,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   sendMessage, getSessionDetail,
-  type MessageEntry, type RecipeData,
+  type MessageEntry, type RecipeData, type SearchSource,
 } from "@/lib/api";
 
 export const Route = createFileRoute("/chat/$sessionId")({
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/chat/$sessionId")({
   head: () => ({ meta: [{ title: "AI Kitchen Chat — IMHUNGRY" }] }),
 });
 
-type Tab = "recipe" | "cook" | "requirement";
+type Tab = "recipe" | "ingredients" | "requirement";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -30,6 +30,24 @@ function fmt(n: number) {
 
 function ytThumb(videoId: string) {
   return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+}
+
+function sourceLabel(source: SearchSource) {
+  const title = source.title?.trim();
+  if (title) return title;
+  try {
+    return new URL(source.uri).hostname.replace(/^www\./, "");
+  } catch {
+    return source.uri;
+  }
+}
+
+function sourceHost(uri: string) {
+  try {
+    return new URL(uri).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -160,6 +178,39 @@ function MessageBubble({
               msg.answer
             )}
           </div>
+          {!pending && msg.sources && msg.sources.length > 0 && (
+            <div className="bg-card rounded-2xl rounded-tl-sm border border-border px-4 py-3 shadow-[var(--shadow-soft)]">
+              <p className="text-xs font-semibold text-muted-foreground mb-2">
+                Sumber
+              </p>
+              <ul className="space-y-1.5">
+                {msg.sources.map((source) => {
+                  const host = sourceHost(source.uri);
+                  const label = sourceLabel(source);
+                  return (
+                    <li key={source.uri}>
+                      <a
+                        href={source.uri}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="group flex items-start gap-2 text-sm text-primary hover:underline"
+                      >
+                        <ExternalLink className="size-3.5 shrink-0 mt-0.5" />
+                        <span className="min-w-0">
+                          <span className="block truncate">{label}</span>
+                          {host && host !== label && (
+                            <span className="block text-xs text-muted-foreground truncate group-hover:text-primary/70">
+                              {host}
+                            </span>
+                          )}
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
           {!pending && msg.recipe && (
             <RecipeCard
               recipe={msg.recipe}
@@ -330,7 +381,7 @@ function ChatSession() {
     // Optimistic: tampilkan pertanyaan + loading AI segera
     setMessages((prev) => [
       ...prev,
-      { question: text, answer: "", recipe_id: null, recipe: null, pending: true },
+      { question: text, answer: "", recipe_id: null, recipe: null, sources: null, pending: true },
     ]);
 
     try {
@@ -372,7 +423,7 @@ function ChatSession() {
     if (msg?.recipe) {
       setActiveRecipe({ id: recipeId, data: msg.recipe });
     }
-    setTab("cook");
+    setTab("ingredients");
   }
 
   return (
@@ -383,8 +434,8 @@ function ChatSession() {
           <div className="inline-flex bg-secondary rounded-full p-1">
             {([
               { id: "recipe", label: "Recipe", icon: Sparkles },
-              { id: "cook", label: "Cook", icon: ChefHat },
-              { id: "requirement", label: "Requirement", icon: ListChecks },
+              { id: "ingredients", label: "Bahan & Alat", icon: ChefHat },
+              { id: "requirement", label: "Persiapan", icon: ListChecks },
             ] as const).map((t) => (
               <button
                 key={t.id}
@@ -468,14 +519,14 @@ function ChatSession() {
           </>
         )}
 
-        {/* Cook tab */}
-        {tab === "cook" && activeRecipe && (
+        {/* Bahan & Alat tab */}
+        {tab === "ingredients" && activeRecipe && (
           <>
             <CookTab recipe={activeRecipe.data} />
             <div className="border-t border-border bg-background px-6 py-4">
               <div className="max-w-5xl mx-auto flex justify-end">
                 <Button size="lg" className="rounded-full" onClick={() => setTab("requirement")}>
-                  Cek Requirements <ArrowRight className="size-4" />
+                  Persiapan <ArrowRight className="size-4" />
                 </Button>
               </div>
             </div>

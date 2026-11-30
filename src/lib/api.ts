@@ -1,10 +1,11 @@
-const API_BASE = "http://localhost:8000";
+const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:8000";
 
 // ---------------------------------------------------------------------------
 // HTTP helpers
 // ---------------------------------------------------------------------------
 
 function getToken(): string | null {
+  if (typeof window === "undefined") return null;
   return localStorage.getItem("token");
 }
 
@@ -49,11 +50,17 @@ export type RecipeData = {
   tutorial: RecipeTutorial;
 };
 
+export type SearchSource = {
+  title: string | null;
+  uri: string;
+};
+
 export type MessageEntry = {
   question: string;
   answer: string;
   recipe_id: string | null;
   recipe: RecipeData | null;
+  sources?: SearchSource[] | null;
 };
 
 export type ChatMessageResponse = {
@@ -96,6 +103,7 @@ export type LoginResponse = {
 // ---------------------------------------------------------------------------
 
 export function saveAuth(data: LoginResponse) {
+  if (typeof window === "undefined") return;
   localStorage.setItem("token", data.access_token);
   localStorage.setItem("user_id", String(data.user_id));
   localStorage.setItem("username", data.username);
@@ -103,6 +111,7 @@ export function saveAuth(data: LoginResponse) {
 }
 
 export function clearAuth() {
+  if (typeof window === "undefined") return;
   ["token", "user_id", "username", "location"].forEach((k) =>
     localStorage.removeItem(k),
   );
